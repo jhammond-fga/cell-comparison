@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside a Cell — Organelle Worksheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --plant: #1a6b3a;
+    --plant-light: #e6f4ec;
+    --plant-mid: #4caf74;
+    --animal: #b8420a;
+    --animal-light: #fdf0ea;
+    --animal-mid: #e07843;
+    --both: #1a4470;
+    --both-light: #e8f0f8;
+    --navy: #1a2e4a;
+    --gray: #5f6b7a;
+    --light: #f5f6f8;
+    --border: #dde2e8;
+    --success: #1a6b3a;
+    --error: #c0392b;
+    --correct-bg: #e6f4ec;
+    --wrong-bg: #fdecea;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--navy);
+    background: #fff;
+    font-size: 15px;
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 2.5rem 4rem;
+  }
+
+  /* HEADER */
+  .ws-header {
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .ws-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+  }
+  .ws-header .subtitle {
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 1rem;
+  }
+  .ws-header .subtitle a {
+    color: var(--both);
+    font-weight: 500;
+  }
+  .info-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .info-field { display: flex; flex-direction: column; gap: 4px; }
+  .info-field label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
+  .info-field input {
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    padding: 4px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    background: transparent;
+    color: var(--navy);
+    width: 100%;
+  }
+  .info-field input:focus { border-color: var(--navy); }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    background: var(--light);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+  .dot-plant { background: var(--plant-mid); }
+  .dot-animal { background: var(--animal-mid); }
+  .dot-both { background: var(--both); }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 3rem;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 0.3rem;
+  }
+  .section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+  .instructions-box {
+    background: var(--light);
+    border-left: 3px solid var(--navy);
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 13.5px;
+    color: var(--gray);
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+  }
+  .instructions-box strong { color: var(--navy); }
+
+  /* MATCHING GAME */
+  .match-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .match-col-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 0.6rem;
+  }
+  .match-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .organelle-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--navy);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .organelle-btn:hover:not(.matched):not(.selected) { border-color: var(--navy); background: var(--light); }
+  .organelle-btn.selected { border-color: #1a4470; background: var(--both-light); }
+  .organelle-btn.matched-plant { border-color: var(--plant); background: var(--plant-light); color: var(--plant); pointer-events: none; }
+  .organelle-btn.matched-animal { border-color: var(--animal); background: var(--animal-light); color: var(--animal); pointer-events: none; }
+  .organelle-btn.matched-both { border-color: var(--both); background: var(--both-light); color: var(--both); pointer-events: none; }
+  .organelle-btn.wrong { border-color: var(--error); background: var(--wrong-bg); animation: shake 0.3s ease; }
+  .organelle-btn .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+  .tag-plant { background: var(--plant-light); color: var(--plant); border: 1px solid var(--plant-mid); }
+  .tag-animal { background: var(--animal-light); color: var(--animal); border: 1px solid var(--animal-mid); }
+  .tag-both { background: var(--both-light); color: var(--both); border: 1px solid #7fa8d4; }
+
+  .function-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--navy);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.4;
+  }
+  .function-btn:hover:not(.matched):not(.selected) { border-color: var(--navy); background: var(--light); }
+  .function-btn.selected { border-color: #1a4470; background: var(--both-light); }
+  .function-btn.matched { pointer-events: none; opacity: 0.6; text-decoration: line-through; color: var(--gray); border-color: var(--border); background: var(--light); }
+  .function-btn.wrong { border-color: var(--error); background: var(--wrong-bg); animation: shake 0.3s ease; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--light);
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 0.75rem;
+  }
+  .score-num {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy);
+    min-width: 40px;
+  }
+  .score-label { color: var(--gray); }
+  .reset-btn {
+    margin-left: auto;
+    padding: 5px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--gray);
+  }
+  .reset-btn:hover { border-color: var(--navy); color: var(--navy); }
+
+  .match-feedback {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: none;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  .match-feedback.show-correct { display: block; background: var(--correct-bg); color: var(--success); }
+  .match-feedback.show-wrong { display: block; background: var(--wrong-bg); color: var(--error); }
+
+  /* COMPARISON TABLE */
+  .comp-table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th {
+    padding: 10px 14px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  thead th:first-child { text-align: left; }
+  thead .th-plant { background: var(--plant-light); color: var(--plant); border-radius: 8px 8px 0 0; }
+  thead .th-animal { background: var(--animal-light); color: var(--animal); border-radius: 8px 8px 0 0; }
+  thead .th-org { color: var(--gray); }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td {
+    padding: 10px 14px;
+    vertical-align: middle;
+  }
+  .org-name-cell { font-weight: 500; display: flex; flex-direction: column; gap: 2px; }
+  .org-name-cell span { font-size: 12px; font-weight: 400; color: var(--gray); }
+  td.check-cell { text-align: center; }
+
+  .check-btn {
+    width: 30px; height: 30px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .check-btn:hover { border-color: var(--navy); }
+  .check-btn.checked-plant { background: var(--plant-light); border-color: var(--plant); color: var(--plant); }
+  .check-btn.checked-animal { background: var(--animal-light); border-color: var(--animal); color: var(--animal); }
+  .check-btn.locked { cursor: default; opacity: 0.5; }
+
+  /* SUMMARY SECTION */
+  .summary-box {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .summary-box h3 {
+    font-family: 'DM Serif Display', serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    margin-bottom: 0.75rem;
+    color: var(--navy);
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+  .summary-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1.5px solid var(--border);
+    text-align: center;
+  }
+  .summary-card .num {
+    font-size: 28px;
+    font-weight: 600;
+    display: block;
+  }
+  .summary-card .desc { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .num-plant { color: var(--plant); }
+  .num-animal { color: var(--animal); }
+  .num-both { color: var(--both); }
+
+  /* REFLECTION */
+  .question {
+    margin-bottom: 1.75rem;
+  }
+  .question p {
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+  .question .hint {
+    font-size: 12px;
+    color: var(--gray);
+    font-weight: 400;
+    font-style: italic;
+  }
+  .answer-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .answer-line {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    background: transparent;
+    outline: none;
+    width: 100%;
+  }
+  .answer-line:focus { border-color: var(--navy); }
+
+  /* PRINT */
+  @media print {
+    body { padding: 1cm; font-size: 12px; }
+    .score-bar, .reset-btn, .match-feedback { display: none !important; }
+    .organelle-btn, .function-btn, .check-btn { cursor: default; }
+    .section { page-break-inside: avoid; }
+    h2 { font-size: 1.15rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="ws-header">
+  <p class="subtitle">Based on ➜ <a href="https://learn.genetics.utah.edu/content/cells/insideacell20/" target="_blank">learn.genetics.utah.edu — Inside a Cell</a> &nbsp;·&nbsp; Visit the site and click each organelle before answering.</p>
+  <h1>Inside a Cell: Organelle Explorer</h1>
+  <div class="info-row">
+    <div class="info-field"><label>Name</label><input type="text" placeholder="Your full name"></div>
+    <div class="info-field"><label>Date</label><input type="text" placeholder="Today's date"></div>
+    <div class="info-field"><label>Class / Period</label><input type="text" placeholder="e.g. 3rd period"></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot dot-plant"></span> Plant cell only</div>
+  <div class="legend-item"><span class="legend-dot dot-animal"></span> Animal cell only</div>
+  <div class="legend-item"><span class="legend-dot dot-both"></span> Found in both</div>
+</div>
+
+<!-- PART 1: MATCHING -->
+<div class="section">
+  <div class="section-label">Part 1 of 3</div>
+  <h2>Match Each Organelle to Its Job</h2>
+  <div class="instructions-box">
+    <strong>Directions:</strong> First, open the website above and click on each organelle video to learn what it does. Then, click an organelle name on the left, then click its matching function on the right. If you're correct, both will lock in. Use the color tags to help — 🌿 = plant only, 🐾 = animal only, 🔵 = both cells.
+  </div>
+
+  <div class="score-bar">
+    <span class="score-num" id="score">0</span>
+    <span class="score-label">of 12 matched correctly</span>
+    <button class="reset-btn" onclick="resetMatching()">↺ Reset</button>
+  </div>
+  <div class="match-feedback" id="match-feedback"></div>
+
+  <div class="match-area">
+    <div>
+      <div class="match-col-label">Organelle Name</div>
+      <div class="match-list" id="organelle-list"></div>
+    </div>
+    <div>
+      <div class="match-col-label">Job / Function</div>
+      <div class="match-list" id="function-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 2: COMPARISON TABLE -->
+<div class="section">
+  <div class="section-label">Part 2 of 3</div>
+  <h2>Plant Cell vs. Animal Cell — What's Different?</h2>
+  <div class="instructions-box">
+    <strong>Directions:</strong> For each organelle below, click the checkmark under the cell type(s) that have it. You can check one or both columns. Think carefully — some organelles are only in one type of cell!
+  </div>
+
+  <div class="comp-table-wrap">
+    <table id="comp-table">
+      <thead>
+        <tr>
+          <th class="th-org">Organelle</th>
+          <th class="th-plant">🌿 Plant Cell</th>
+          <th class="th-animal">🐾 Animal Cell</th>
+        </tr>
+      </thead>
+      <tbody id="comp-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="summary-box">
+    <h3>Your cell comparison summary</h3>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <span class="num num-plant" id="plant-only-count">—</span>
+        <div class="desc">Plant cell only organelles</div>
+      </div>
+      <div class="summary-card">
+        <span class="num num-animal" id="animal-only-count">—</span>
+        <div class="desc">Animal cell only organelles</div>
+      </div>
+      <div class="summary-card">
+        <span class="num num-both" id="both-count">—</span>
+        <div class="desc">Shared by both cell types</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 3: REFLECTION -->
+<div class="section">
+  <div class="section-label">Part 3 of 3</div>
+  <h2>Think It Through</h2>
+  <div class="instructions-box">
+    <strong>Directions:</strong> Use what you learned from the videos and your completed table to answer the questions below in complete sentences.
+  </div>
+
+  <div class="question">
+    <p>1. Both plant and animal cells have mitochondria. Why do you think <em>all</em> cells — plant and animal — need a way to produce energy? <span class="hint">(Hint: think about the PMC model from the intro video.)</span></p>
+    <div class="answer-lines">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+    </div>
+  </div>
+
+  <div class="question">
+    <p>2. Plant cells have chloroplasts, but animal cells do not. What does that tell you about how plants get their energy compared to animals?</p>
+    <div class="answer-lines">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+    </div>
+  </div>
+
+  <div class="question">
+    <p>3. The cell wall is only found in plant cells. Based on what you learned in the video, why do you think plant cells might need this extra structure? <span class="hint">(Think about what plants have to do that animals don't.)</span></p>
+    <div class="answer-lines">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+    </div>
+  </div>
+
+  <div class="question">
+    <p>4. If a cell had no ribosomes, what would happen? Explain using what you learned about what ribosomes do.</p>
+    <div class="answer-lines">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+      <input type="text" class="answer-line" placeholder="">
+    </div>
+  </div>
+
+  <div class="question">
+    <p>5. <strong>Challenge:</strong> The Utah website describes cells as needing three things to be alive: a Program, a Metabolism, and a Container. Name one organelle that helps with each of those three requirements and explain your choices.</p>
+    <div class="answer-lines">
+      <input type="text" class="answer-line" placeholder="Program (DNA instructions): ">
+      <input type="text" class="answer-line" placeholder="Metabolism (energy/building): ">
+      <input type="text" class="answer-line" placeholder="Container (separates cell from environment): ">
+    </div>
+  </div>
+</div>
+
+<script>
+const organelles = [
+  {
+    id: "cell-membrane",
+    name: "Cell Membrane",
+    type: "both",
+    fn: "Acts like a gatekeeper — decides what enters and leaves the cell"
+  },
+  {
+    id: "cell-wall",
+    name: "Cell Wall",
+    type: "plant",
+    fn: "A tough, rigid outer layer that provides extra structure and protection"
+  },
+  {
+    id: "nucleus",
+    name: "Nucleus",
+    type: "both",
+    fn: "The cell's headquarters — stores DNA and sends instructions to the rest of the cell"
+  },
+  {
+    id: "mitochondria",
+    name: "Mitochondria",
+    type: "both",
+    fn: "Breaks down sugar to release energy the cell can actually use (the 'powerhouse')"
+  },
+  {
+    id: "chloroplast",
+    name: "Chloroplast",
+    type: "plant",
+    fn: "Captures sunlight and uses it to build sugar — this process is called photosynthesis"
+  },
+  {
+    id: "ribosome",
+    name: "Ribosome",
+    type: "both",
+    fn: "Reads instructions from the nucleus and assembles proteins"
+  },
+  {
+    id: "er",
+    name: "Endoplasmic Reticulum",
+    type: "both",
+    fn: "A winding network of tunnels that builds and moves materials around inside the cell"
+  },
+  {
+    id: "golgi",
+    name: "Golgi Body",
+    type: "both",
+    fn: "Like a post office — sorts, packages, and ships materials to the right place"
+  },
+  {
+    id: "vacuole",
+    name: "Vacuole",
+    type: "both",
+    fn: "A storage compartment that holds water, food, or waste (much larger in plant cells)"
+  },
+  {
+    id: "lysosome",
+    name: "Lysosome",
+    type: "animal",
+    fn: "Filled with enzymes that break down and recycle old or damaged cell parts"
+  },
+  {
+    id: "cytoplasm",
+    name: "Cytoplasm",
+    type: "both",
+    fn: "The gel-like fluid that fills the cell and cushions the organelles inside"
+  },
+  {
+    id: "cytoskeleton",
+    name: "Cytoskeleton",
+    type: "both",
+    fn: "An inner scaffolding of fibers that gives the cell its shape and helps it move"
+  }
+];
+
+const compOrganelles = [
+  { name: "Cell Membrane", note: "controls what enters/exits", plant: true, animal: true },
+  { name: "Cell Wall", note: "rigid protective outer layer", plant: true, animal: false },
+  { name: "Nucleus", note: "contains DNA, sends instructions", plant: true, animal: true },
+  { name: "Mitochondria", note: "produces usable energy", plant: true, animal: true },
+  { name: "Chloroplast", note: "makes food using sunlight", plant: true, animal: false },
+  { name: "Ribosome", note: "builds proteins", plant: true, animal: true },
+  { name: "Endoplasmic Reticulum", note: "transports materials through cell", plant: true, animal: true },
+  { name: "Golgi Body", note: "packages and ships materials", plant: true, animal: true },
+  { name: "Vacuole", note: "storage (large in plants, small in animals)", plant: true, animal: true },
+  { name: "Lysosome", note: "breaks down old cell parts", plant: false, animal: true },
+  { name: "Cytoplasm", note: "gel-like fluid filling the cell", plant: true, animal: true },
+  { name: "Cytoskeleton", note: "gives the cell shape and structure", plant: true, animal: true }
+];
+
+let selectedOrganelle = null;
+let selectedFunction = null;
+let matchCount = 0;
+let shuffledFns = [];
+
+function tagHtml(type) {
+  if (type === "plant") return '<span class="tag tag-plant">🌿 Plant</span>';
+  if (type === "animal") return '<span class="tag tag-animal">🐾 Animal</span>';
+  return '<span class="tag tag-both">🔵 Both</span>';
+}
+
+function matchTypeClass(type) {
+  if (type === "plant") return "matched-plant";
+  if (type === "animal") return "matched-animal";
+  return "matched-both";
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildMatching() {
+  const oList = document.getElementById("organelle-list");
+  const fList = document.getElementById("function-list");
+  oList.innerHTML = "";
+  fList.innerHTML = "";
+
+  shuffledFns = shuffle(organelles);
+
+  organelles.forEach(o => {
+    const btn = document.createElement("button");
+    btn.className = "organelle-btn";
+    btn.dataset.id = o.id;
+    btn.innerHTML = `${tagHtml(o.type)} ${o.name}`;
+    btn.onclick = () => selectOrganelle(o.id, btn);
+    oList.appendChild(btn);
+  });
+
+  shuffledFns.forEach(o => {
+    const btn = document.createElement("button");
+    btn.className = "function-btn";
+    btn.dataset.id = o.id;
+    btn.textContent = o.fn;
+    btn.onclick = () => selectFunction(o.id, btn);
+    fList.appendChild(btn);
+  });
+}
+
+function selectOrganelle(id, btn) {
+  if (btn.classList.contains("matched-plant") || btn.classList.contains("matched-animal") || btn.classList.contains("matched-both")) return;
+  document.querySelectorAll(".organelle-btn.selected").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedOrganelle = id;
+  if (selectedFunction) checkMatch();
+}
+
+function selectFunction(id, btn) {
+  if (btn.classList.contains("matched")) return;
+  document.querySelectorAll(".function-btn.selected").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+  selectedFunction = id;
+  if (selectedOrganelle) checkMatch();
+}
+
+function checkMatch() {
+  const oBtn = document.querySelector(`.organelle-btn[data-id="${selectedOrganelle}"]`);
+  const fBtn = document.querySelector(`.function-btn[data-id="${selectedFunction}"]`);
+  const feedback = document.getElementById("match-feedback");
+
+  if (selectedOrganelle === selectedFunction) {
+    const o = organelles.find(x => x.id === selectedOrganelle);
+    const cls = matchTypeClass(o.type);
+    oBtn.classList.remove("selected");
+    oBtn.classList.add(cls);
+    fBtn.classList.remove("selected");
+    fBtn.classList.add("matched");
+    matchCount++;
+    document.getElementById("score").textContent = matchCount;
+    feedback.textContent = "✓ Correct! Great job!";
+    feedback.className = "match-feedback show-correct";
+    setTimeout(() => feedback.className = "match-feedback", 1800);
+  } else {
+    oBtn.classList.add("wrong");
+    fBtn.classList.add("wrong");
+    feedback.textContent = "✗ Not quite — try a different match!";
+    feedback.className = "match-feedback show-wrong";
+    setTimeout(() => {
+      oBtn.classList.remove("wrong", "selected");
+      fBtn.classList.remove("wrong", "selected");
+      feedback.className = "match-feedback";
+    }, 900);
+  }
+  selectedOrganelle = null;
+  selectedFunction = null;
+}
+
+function resetMatching() {
+  matchCount = 0;
+  document.getElementById("score").textContent = 0;
+  document.getElementById("match-feedback").className = "match-feedback";
+  selectedOrganelle = null;
+  selectedFunction = null;
+  buildMatching();
+}
+
+function buildCompTable() {
+  const tbody = document.getElementById("comp-tbody");
+  tbody.innerHTML = "";
+  compOrganelles.forEach(o => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><div class="org-name-cell">${o.name}<span>${o.note}</span></div></td>
+      <td class="check-cell"><button class="check-btn" data-col="plant" data-org="${o.name}" onclick="toggleCheck(this,'plant')"></button></td>
+      <td class="check-cell"><button class="check-btn" data-col="animal" data-org="${o.name}" onclick="toggleCheck(this,'animal')"></button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function toggleCheck(btn, col) {
+  const cls = col === "plant" ? "checked-plant" : "checked-animal";
+  btn.classList.toggle(cls);
+  if (btn.classList.contains(cls)) btn.textContent = "✓";
+  else btn.textContent = "";
+  updateSummary();
+}
+
+function updateSummary() {
+  const plantBtns = document.querySelectorAll(".check-btn[data-col='plant'].checked-plant");
+  const animalBtns = document.querySelectorAll(".check-btn[data-col='animal'].checked-animal");
+  const plantChecked = new Set([...plantBtns].map(b => b.dataset.org));
+  const animalChecked = new Set([...animalBtns].map(b => b.dataset.org));
+
+  let plantOnly = 0, animalOnly = 0, both = 0;
+  const allOrgs = new Set([...plantChecked, ...animalChecked]);
+  allOrgs.forEach(org => {
+    const p = plantChecked.has(org), a = animalChecked.has(org);
+    if (p && a) both++;
+    else if (p) plantOnly++;
+    else if (a) animalOnly++;
+  });
+  document.getElementById("plant-only-count").textContent = plantOnly || "—";
+  document.getElementById("animal-only-count").textContent = animalOnly || "—";
+  document.getElementById("both-count").textContent = both || "—";
+}
+
+buildMatching();
+buildCompTable();
+</script>
+</body>
+</html>
